@@ -35,7 +35,7 @@ class UserMapperTest {
     void toUserEntityFromPostUser_mapsFields() {
         TestUserData data = new TestUserData("Ivan", "Ivanov", "ivan@example.com",
                 University.MSU, 3, List.of(Skill.JAVA), "pass");
-        UserEntity entity = mapper.toUserEntityFromPostUser(data);
+        UserEntity entity = mapper.toUserEntityFromPostUser(data, "a");
         assertEquals("Ivan", entity.getFirstName());
         assertEquals("Ivanov", entity.getLastName());
         assertEquals("ivan@example.com", entity.getEmail());

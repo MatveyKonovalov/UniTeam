@@ -13,9 +13,14 @@ import java.util.List;
 @Repository
 public interface ProjectTaskRepository extends JpaRepository<ProjectTaskEntity, Long> {
     @Modifying
-    @Query("DELETE FROM ProjectTaskEntity p WHERE p.userEntity = :user AND p.projectEntity = :project")
+    @Query("DELETE FROM ProjectTaskEntity p WHERE p.userProjectEntity.userEntity = :user AND p.userProjectEntity.projectEntity = :project")
     void deleteAllTasksByUserAndProject(UserEntity user, ProjectEntity project);
 
-    @Query("SELECT p FROM ProjectTaskEntity p WHERE p.userEntity = :user ORDER BY p.deadLine")
+    @Query("SELECT p FROM ProjectTaskEntity p WHERE p.userProjectEntity.userEntity = :user ORDER BY p.deadLine")
     List<ProjectTaskEntity> getUserTasks(UserEntity user);
+
+    @Query("SELECT p FROM ProjectTaskEntity p WHERE p.userProjectEntity.projectEntity = :project ORDER BY p.deadLine")
+    List<ProjectTaskEntity> getProjectTask(ProjectEntity project);
+
+
 }

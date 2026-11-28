@@ -20,9 +20,6 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     List<UserEntity> findByCourse(Integer course);
 
     List<UserEntity> findByUniversityAndCourse(University university, Integer course);
-
-    Optional<UserEntity> findUserEntitiesByEmail(String email);
-
     Optional<UserEntity> findUserEntityByEmail(String email);
 
     @Transactional

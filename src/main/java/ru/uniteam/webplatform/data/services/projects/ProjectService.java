@@ -257,7 +257,7 @@ public class ProjectService {
 
                 project.setDescription(putProject.getDescription());
                 project.setName(putProject.getTitle());
-                project.setSkills(new HashSet<>(putProject.getStack()));
+                project.addSkills(putProject.getStack());
 
                 return mapper.toGetProjectFromProjectEntity(project);
             } else {

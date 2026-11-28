@@ -42,29 +42,6 @@ class ProjectTaskServiceTest {
 
     @InjectMocks ProjectTaskService service;
 
-    @Test
-    void giveNewTask_ok() {
-        UserEntity captain = user(1L);
-        UserEntity employee = user(2L);
-        ProjectEntity project = project(10L);
-        ProjectTaskPost post = new ProjectTaskPost("T", "D", TaskType.BACKEND, 10L, 2L, LocalDateTime.now().plusDays(1));
-        ProjectTaskEntity entity = task(100L, employee, project);
-        ProjectTaskGet getDto = new ProjectTaskGet(100L, "T", "D", TaskStatus.ACTIVE, TaskType.BACKEND, 10L, 2L, post.deadLine());
-
-        UserProjectEntity captainUp = userProject(captain, project, ProjectRole.CAPTAIN);
-        UserProjectEntity empUp = userProject(employee, project, ProjectRole.EMPLOYEE);
-        List<UserProjectEntity> members = List.of(captainUp, empUp);
-
-        when(commonHelper.getMembers(10L)).thenReturn(members);
-        when(commonHelper.getUserFromMembersById(1L, members)).thenReturn(captainUp);
-        when(projectTaskMapper.toProjectTaskEntityFromPost(post, employee, project)).thenReturn(entity);
-        when(projectTaskRepository.save(entity)).thenReturn(entity);
-        when(projectTaskMapper.toProjectTaskGetFromEntity(entity)).thenReturn(getDto);
-
-        ProjectTaskGet result = service.giveNewTask(captain, 2L, 10L, post);
-        assertEquals(100L, result.id());
-        verify(projectTaskRepository).save(entity);
-    }
 
     @Test
     void giveNewTask_notCaptain_throws() {

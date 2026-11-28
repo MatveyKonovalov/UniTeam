@@ -4,6 +4,6 @@ import ru.uniteam.webplatform.data.entities.dto.tasks.ProjectTaskInfo;
 
 public record ProjectTaskContainer(
         ProjectTaskInfo taskInfo,
-        UserTaskInfo employeeInfo
+        ru.uniteam.webplatform.data.entities.dto.tasks.userinfo.PrTaskInfo employeeInfo
 ) {
 }

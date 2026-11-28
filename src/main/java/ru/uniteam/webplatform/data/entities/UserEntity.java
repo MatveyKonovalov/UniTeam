@@ -1,5 +1,6 @@
 package ru.uniteam.webplatform.data.entities;
 
+import lombok.AccessLevel;
 import ru.uniteam.models.Skill;
 import ru.uniteam.models.University;
 import ru.uniteam.models.exceptions.UserHasTooManyProjectsException;
@@ -15,8 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_user_email", columnNames = "email"))
@@ -39,6 +39,7 @@ public class UserEntity {
     private String email;
 
     @ElementCollection
+    @Getter(AccessLevel.NONE)
     @CollectionTable(
             name = "users_skills",
             joinColumns = @JoinColumn(name = "user_id")
@@ -90,15 +91,16 @@ public class UserEntity {
     @Column(name = "project_stars", nullable = false)
     private final Set<ProjectEntity> projectsStars = new HashSet<>();
 
-    @OneToMany(mappedBy = "userEntity", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ProjectTaskEntity> tasks;
-
     public UserEntity() {
     }
 
-    public UserEntity(String firstName, String lastName, String email, University university, Set<Skill> skills, int course) {
+    public UserEntity(String firstName, String lastName, String email, University university, Set<Skill> skills, int course, String password) {
         CheckNotNull.checkNotNull(skills, new IllegalArgumentException("Skills must be not null"));
         CheckEmailUseCase.checkEmail(email);
+
+        if (!CheckUserSkills.canAddSkills(new ArrayList<>(skills))) {
+            throw new IllegalArgumentException("Too many skills");
+        }
         this.email = email;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -106,6 +108,7 @@ public class UserEntity {
         this.currentAmountProject = 0;
         this.skills = skills;
         this.course = course;
+        this.password = password;
     }
 
     // custom setters
@@ -121,7 +124,12 @@ public class UserEntity {
 
     // management functions
     public void addSkill(Skill skill) {
-        this.skills.add(skill);
+        if (canBorrowSkill()) {
+            this.skills.add(skill);
+        } else {
+            throw new IllegalArgumentException("Too many skills");
+        }
+
     }
 
     public void removeSkill(Skill skillEntity) {
@@ -166,6 +174,10 @@ public class UserEntity {
 
     public void addProjectStar(ProjectEntity projectEntity) {
         projectsStars.add(projectEntity);
+    }
+
+    public Set<Skill> getSkills() {
+        return Collections.unmodifiableSet(skills);
     }
 
     @Override

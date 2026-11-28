@@ -25,6 +25,7 @@ import ru.uniteam.webplatform.data.services.projects.ProjectMapper;
 import ru.uniteam.webplatform.data.services.users.UserMapper;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -69,8 +70,7 @@ public class ProjectTaskService {
                 || employeeInThisProject.getProjectRole() == ProjectRole.EMPLOYEE) {
 
             ProjectTaskEntity taskEntity = projectTaskMapper.toProjectTaskEntityFromPost(newTask,
-                    employeeInThisProject.getUserEntity(),
-                    executorInProject.getProjectEntity());
+                    employeeInThisProject);
             projectTaskRepository.save(taskEntity);
             return projectTaskMapper.toProjectTaskGetFromEntity(taskEntity);
         } else {
@@ -84,7 +84,7 @@ public class ProjectTaskService {
     public ProjectTaskGet applyTask(UserEntity executor, long taskId) {
         ProjectTaskEntity task = getTaskById(taskId);
 
-        if (task.getUserEntity() == executor) {
+        if (task.getUserProjectEntity().getUserEntity().getId().equals(executor.getId())) {
             task.setTaskStatus(TaskStatus.IN_PROGRESS);
             return projectTaskMapper.toProjectTaskGetFromEntity(task);
         }
@@ -96,23 +96,17 @@ public class ProjectTaskService {
                                                    TaskType taskType) {
         List<UserProjectEntity> members = commonHelper.getMembers(projectId);
 
-        Map<Long, ProjectRole> roles = new HashMap<>();
-        for (UserProjectEntity member : members) {
-            roles.put(member.getUserEntity().getId(), member.getProjectRole());
-        }
-
         if (members.stream().map(up -> up.getUserEntity()).toList().contains(executor)) {
-            Set<ProjectTaskEntity> tasks = members.getFirst().getProjectEntity().getTasks();
+            ProjectEntity project = members.getFirst().getProjectEntity();
 
-            return new ProjectTasksContainer(tasks.stream()
+            Set<ProjectTaskEntity> tasks = projectTaskRepository.getProjectTask(project)
+                    .stream()
                     .filter(pt -> (taskStatus == null || pt.getTaskStatus() == taskStatus)
-                            && (taskType == null || pt.getTaskType() == taskType))
-                    .map(pt -> new ProjectTaskContainer(
-                            projectTaskMapper.toProjectTaskInfo(pt),
-                            userMapper.toUserTaskInfoFromEntity(pt.getUserEntity(),
-                                    roles.get(pt.getUserEntity().getId()))))
-                    .toList(),
-                    projectMapper.toGetProjectFromProjectEntity(members.getFirst().getProjectEntity()));
+                            && (taskType == null || pt.getTaskType() == taskType)).collect(Collectors.toSet());
+
+            return new ProjectTasksContainer(
+                    tasks.stream().map(projectTaskMapper::toProjectTaskGetFromEntity).toList(),
+                    projectMapper.toPrTaskInfoFromProjectEntity(project));
 
 
         }
@@ -127,7 +121,8 @@ public class ProjectTaskService {
                         .filter(pt -> (taskStatus == null || taskStatus == pt.getTaskStatus()) &&
                                 (taskType == null || taskType == pt.getTaskType()))
                         .map(pte ->
-                                new UserTask(projectMapper.toPrTaskInfoFromProjectEntity(pte.getProjectEntity()),
+                                new UserTask(projectMapper.toPrTaskInfoFromProjectEntity(
+                                        pte.getUserProjectEntity().getProjectEntity()),
                                         projectTaskMapper.toProjectTaskInfo(pte)))
                         .toList()
         );
@@ -137,7 +132,7 @@ public class ProjectTaskService {
     public ProjectTaskGet sendTaskOnReview(UserEntity executor, long taskId) {
         ProjectTaskEntity userTask = getTaskById(taskId);
 
-        if (userTask.getUserEntity() == executor) {
+        if (userTask.getUserProjectEntity().getUserEntity() == executor) {
             userTask.setTaskStatus(TaskStatus.ON_REVIEW);
             return projectTaskMapper.toProjectTaskGetFromEntity(userTask);
         }
@@ -151,11 +146,12 @@ public class ProjectTaskService {
      */
     private ProjectTaskGet makeReview(UserEntity executor, long taskId, TaskStatus taskStatus) {
         ProjectTaskEntity task = getTaskById(taskId);
-        ProjectEntity project = task.getProjectEntity();
+        ProjectEntity project = task.getUserProjectEntity().getProjectEntity();
 
         UserProjectEntity executorInProject = userProjectRepository.findUserInProject(executor, project)
                 .orElseThrow(IncorrectTaskUndefinedException::new);
-        UserProjectEntity userInProject = userProjectRepository.findUserInProject(task.getUserEntity(), project)
+        UserProjectEntity userInProject = userProjectRepository.findUserInProject(task
+                        .getUserProjectEntity().getUserEntity(), project)
                 .orElseThrow(IncorrectTaskUndefinedException::new);
 
         if (!List.of(TaskStatus.ON_REVIEW, TaskStatus.UNDER_DEVELOPMENT).contains(task.getTaskStatus())) {

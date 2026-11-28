@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "users_projects",
@@ -38,6 +40,9 @@ public class UserProjectEntity {
 
     @Column(name = "joining_time")
     private final LocalDateTime joiningTime = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "userProjectEntity", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectTaskEntity> tasks = new ArrayList<>();
 
     public UserProjectEntity() {
     }

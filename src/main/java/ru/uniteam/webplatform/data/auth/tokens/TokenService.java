@@ -61,6 +61,6 @@ public class TokenService {
 
     private UserEntity getUserByEmail(String email) {
         return userRepository.findUserEntityByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User with email=" + email + " not found"));
+                .orElseThrow(() -> new UsernameNotFoundException("Incorrect email or password"));
     }
 }
