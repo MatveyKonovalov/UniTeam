@@ -76,13 +76,13 @@ class UserServiceTest {
     @Test
     void getUserByEmail() {
         UserEntity u = user(1L, "x@y.com");
-        when(repository.findUserEntitiesByEmail("x@y.com")).thenReturn(Optional.of(u));
+        when(repository.findUserEntityByEmail("x@y.com")).thenReturn(Optional.of(u));
         assertSame(u, userService.getUserByEmail("x@y.com"));
     }
 
     @Test
     void getUserByEmail_notFound_throws() {
-        when(repository.findUserEntitiesByEmail("no@one.com")).thenReturn(Optional.empty());
+        when(repository.findUserEntityByEmail("no@one.com")).thenReturn(Optional.empty());
         assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail("no@one.com"));
     }
 

@@ -36,12 +36,8 @@ public class ProjectTaskEntity {
     private TaskType taskType;
 
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "project_id", nullable = false)
-    private ProjectEntity projectEntity;
-
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private UserEntity userEntity;
+    @JoinColumn(name="up_id", nullable = false)
+    private UserProjectEntity userProjectEntity;
 
     @Column(name = "dead_line")
     private LocalDateTime deadLine;
@@ -50,14 +46,13 @@ public class ProjectTaskEntity {
     }
 
     public ProjectTaskEntity(String title, String description, TaskStatus taskStatus,
-                             TaskType taskType, ProjectEntity projectEntity, UserEntity userEntity, LocalDateTime deadline) {
+                             TaskType taskType, UserProjectEntity up,  LocalDateTime deadline) {
         this.description = description;
         this.title = title;
         this.taskStatus = taskStatus;
         this.taskType = taskType;
-        this.projectEntity = projectEntity;
-        this.userEntity = userEntity;
         this.deadLine = deadline;
+        this.userProjectEntity = up;
     }
 
 
@@ -81,8 +76,7 @@ public class ProjectTaskEntity {
                 ", description='" + description + '\'' +
                 ", taskStatus=" + taskStatus +
                 ", taskType=" + taskType +
-                ", projectEntity=" + projectEntity +
-                ", userEntity=" + userEntity +
+                ", userProjectEntity=" + userProjectEntity +
                 ')';
     }
 }

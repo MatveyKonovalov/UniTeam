@@ -1,12 +1,15 @@
 package ru.uniteam.webplatform.data.entities;
 
+import lombok.AccessLevel;
 import ru.uniteam.models.Skill;
 import ru.uniteam.models.University;
 import ru.uniteam.models.projects.ProjectType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import ru.uniteam.usecases.skills.CheckUniversityStack;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -27,15 +30,11 @@ public class ProjectEntity {
     @Setter
     private String description;
 
-    @Column(name = "stars")
-    @Setter
-    private int stars;
-
     @Column(name = "university", nullable = false, length = 100)
     @Enumerated(EnumType.STRING)
     private University university;
 
-
+    @Getter(AccessLevel.NONE)
     @ElementCollection
     @CollectionTable(
             name = "projects_skills",
@@ -43,16 +42,13 @@ public class ProjectEntity {
     )
     @Enumerated(EnumType.STRING)
     @Column(name = "skill", nullable = false, length = 50)
-    @Setter
-    private Set<Skill> skills = new HashSet<>();
+    private final Set<Skill> skills = new HashSet<>();
+
 
     @Enumerated(EnumType.STRING)
     @Setter
     @Column(name = "project_type", nullable = false, length = 50)
     private ProjectType projectType;
-
-    @OneToMany(mappedBy = "projectEntity", cascade = CascadeType.ALL, orphanRemoval = true)
-    private final Set<ProjectTaskEntity> tasks = new HashSet<>();
 
     @Column(name = "min_course")
     private int minCourse;
@@ -74,22 +70,36 @@ public class ProjectEntity {
     public ProjectEntity() {
     }
 
-    public void addTask(ProjectTaskEntity newTask) {
-        tasks.add(newTask);
+
+    public void addSkill(Skill skill) {
+        if (CheckUniversityStack.canAddSkill(skills.size())) {
+            skills.add(skill);
+        } else {
+            throw new IllegalArgumentException("Too many skills");
+        }
     }
 
-    public Set<ProjectTaskEntity> getTasks(){
-        return new HashSet<>(tasks);
+    public void addSkills(Iterable<Skill> skills) {
+        for (Skill sk : skills) {
+            if (CheckUniversityStack.canAddSkill(this.skills.size())) {
+                this.skills.add(sk);
+            } else {
+                throw new IllegalArgumentException("Too many skills");
+            }
+        }
     }
 
-    public ProjectEntity(String name, String description, int stars,
+    public ProjectEntity(String name, String description,
                          University university, ProjectType projectType, int minCourse) {
         this.name = name;
         this.description = description;
-        this.stars = stars;
         this.university = university;
         this.projectType = projectType;
         this.minCourse = minCourse;
+    }
+
+    public Set<Skill> getSkills() {
+        return Collections.unmodifiableSet(skills);
     }
 
     @Override
@@ -110,7 +120,7 @@ public class ProjectEntity {
                 "projectId=" + projectId +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
-                ", stars=" + stars +
+                ", stars=" + getStars() +
                 ", university=" + university +
                 ", projectType=" + projectType +
                 ", minCourse=" + minCourse +

@@ -30,7 +30,6 @@ import java.util.Optional;
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectMapper mapper;
-    private final UserProjectRepository userProjectRepository;
     private final UserMapper userMapper;
     private final CommonHelper commonHelper;
     private final DeleteUserInProject deleteUserInProject;
@@ -257,7 +256,7 @@ public class ProjectService {
 
                 project.setDescription(putProject.getDescription());
                 project.setName(putProject.getTitle());
-                project.setSkills(new HashSet<>(putProject.getStack()));
+                project.addSkills(putProject.getStack());
 
                 return mapper.toGetProjectFromProjectEntity(project);
             } else {

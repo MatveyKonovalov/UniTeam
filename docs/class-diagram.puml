@@ -1,111 +1,268 @@
 @startuml UniTeam_Class_Diagram
 skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
-title UniTeam - class relationships
+skinparam linetype ortho
+title UniTeam — диаграмма классов (backend, модуль webplatform + domain)
 
 package "controllers.closed" {
-  abstract class UserGetterFromRequest {
+  class UserGetterFromRequest <<Component>> {
     +getUserFromRequest(): UserEntity
   }
-  class ProjectController
-  class UserController
-  class TaskController
+  class UserController {
+    +addSkill(), removeSkill(), setUniversity(), setCourse()
+    +joinProject(), leaveTheProject()
+    +giveStarProject(), deleteStarProject(), getProjectsWithStar()
+  }
+  class ProjectController {
+    +addNewProject(), getProjects(), getInfoAboutProject()
+    +addCandidate(), cancelCandidate(), appointAsDeputy(), demotePosition()
+    +deleteUserINProjectById(), getMembers(), updateProject()
+  }
+  class TaskController {
+    +giveTask(), applyTask(), sendTaskOnReview()
+    +underTask(), completeTask()
+    +getTasksByCurrentUser(), getTasksInProject()
+  }
 }
 
 package "controllers.opened" {
-  class AuthController
-  class CommonInfo
+  class AuthController <<RestController>> {
+    +register(), login(), refreshAccessToken(), logout()
+  }
+  class CommonInfo <<RestController>> {
+    +getUniversities(), getSkills(), getProjectTypes()
+  }
+  class GlobalExceptionHandler <<RestControllerAdvice>> {
+    +handleNotFound(), handleForbidden(), handleAll()
+  }
 }
 
-package "services" {
-  class UserService
-  class ProjectService
-  class ProjectTaskService
-  class CommonHelper
-  class DeleteUserInProject
-  class UserMapper
-  class ProjectMapper
-  class ProjectTaskMapper
-  class UniversityService
-  class SkillService
-  class ProjectTypeService
+package "data.services" {
+  class UserService {
+    +getUsers(), findUserById(), deleteUserById()
+    +addSkill(), deleteSkill(), setUniversity(), setCourse()
+    +leaveTheProject(), giveStarProject(), deleteStarProject()
+  }
+  class ProjectService {
+    +addNewProject(), getProjects(), joinToProject()
+    +getCandidates(), addNewCandidate(), cancelProject()
+    +appointAsDeputy(), demotePosition(), deleteUser()
+    +getMembersInProject(), updateProject()
+  }
+  class ProjectTaskService {
+    +giveNewTask(), applyTask(), sendTaskOnReview()
+    +underDevelopmentTask(), completeTask()
+    +getTasksInProject(), getUserTasks()
+  }
+  class CommonHelper <<Repository>> {
+    +isCaptain(), isCaptainOrSubCaptain()
+    +getProject(), getUser(), getMembers()
+  }
+  class UserMapper <<Component>>
+  class ProjectMapper <<Component>>
+  class ProjectTaskMapper <<Component>>
+  class SkillService <<Service>> {
+    +getSkills()
+  }
+  class UniversityService <<Service>> {
+    +getContainerUniversity()
+  }
+  class ProjectTypeService <<Component>> {
+    +getProjectsType()
+  }
 }
 
-package "repositories" {
-  interface UserRepository
-  interface ProjectRepository
-  interface UserProjectRepository
-  interface ProjectTaskRepository
+package "data.entities.usecases" {
+  class DeleteUserInProject <<Component>> {
+    +deleteUserFromProject(UserProjectEntity)
+  }
 }
 
-package "entities" {
-  class UserEntity
-  class ProjectEntity
-  class UserProjectEntity
-  class ProjectTaskEntity
+package "data.auth" {
+  class SecurityConfig <<Configuration>>
+  class JwtAuthenticationFilter <<Component>>
+  class JwtTokenProvider <<Component>> {
+    +generateAccessToken(), generateRefreshToken()
+    +validateToken(), isAccessToken(), isRefreshToken()
+  }
+  class TokenService <<Component>> {
+    +saveRefreshTokenInDB(), validateRefreshToken()
+    +revokeRefreshToken()
+  }
+  class CustomUserDetailsService <<Service>> {
+    +loadUserByUsername()
+  }
+  class CustomUserDetails
 }
 
-package "domain" #LightYellow {
+package "data.repositories" {
+  interface UserRepository <<JpaRepository>>
+  interface ProjectRepository <<JpaRepository>>
+  interface UserProjectRepository <<JpaRepository>>
+  interface ProjectTaskRepository <<JpaRepository>>
+}
+
+package "data.entities" {
+  class UserEntity {
+    -id: Long
+    -firstName, lastName, email: String
+    -skills: Set<Skill>
+    -university: University
+    -course: int
+    -role: Role
+    -currentAmountProject: int
+    -refreshToken: String
+    +addSkill(), removeSkill(), addProjectEntity()
+    +projectCancel(), leaveTheProject()
+    +addProjectStar(), deleteProjectStar()
+  }
+  class ProjectEntity {
+    -projectId: Long
+    -name, description: String
+    -university: University
+    -projectType: ProjectType
+    -minCourse: int
+    -skills: Set<Skill>
+    +getStars(): int
+    +addSkill(), addSkills()
+  }
+  class UserProjectEntity {
+    -id: Long
+    -projectRole: ProjectRole
+    -joiningTime: LocalDateTime
+  }
+  class ProjectTaskEntity {
+    -id: Long
+    -title, description: String
+    -taskStatus: TaskStatus
+    -taskType: TaskType
+    -deadLine: LocalDateTime
+  }
+}
+
+package "domain (без Spring)" #LightYellow {
   enum University
   enum Skill
-  enum ProjectRole
-  enum TaskStatus
+  enum ProjectType
+  enum ProjectRole {
+    CANDIDATE
+    CANCELLED
+    EMPLOYEE
+    SUBCAPTAIN
+    CAPTAIN
+  }
+  enum TaskStatus {
+    ACTIVE
+    IN_PROGRESS
+    ON_REVIEW
+    UNDER_DEVELOPMENT
+    COMPLETED
+  }
   enum TaskType
-  class CheckEmailUseCase
-  class CanUserBorrowProject
+  enum Role {
+    GUESS
+    USER
+    ADMIN
+  }
+  class CanUserBorrowProject <<UseCase>> {
+    +canBorrow(int): boolean
+  }
+  class CheckEmailUseCase <<UseCase>> {
+    +checkEmail(String)
+  }
+  class CheckUserSkills <<UseCase>> {
+    +canAddSkills(), canAddSkill()
+  }
+  class CheckUniversityStack <<UseCase>> {
+    +canAddSkills(), canAddSkill()
+  }
 }
 
-ProjectController --|> UserGetterFromRequest
+' ---------- наследование и зависимости контроллеров ----------
 UserController --|> UserGetterFromRequest
+ProjectController --|> UserGetterFromRequest
 TaskController --|> UserGetterFromRequest
 
-UserGetterFromRequest --> UserService
-ProjectController --> ProjectService
-UserController --> UserService
-UserController --> ProjectService
-TaskController --> ProjectTaskService
-AuthController --> UserRepository
-AuthController --> UserMapper
-CommonInfo --> UniversityService
-CommonInfo --> SkillService
-CommonInfo --> ProjectTypeService
+UserGetterFromRequest ..> UserService
+UserController ..> UserService
+UserController ..> ProjectService
+ProjectController ..> UserService
+ProjectController ..> ProjectService
+TaskController ..> ProjectTaskService
+TaskController ..> UserService
+AuthController ..> JwtTokenProvider
+AuthController ..> TokenService
+AuthController ..> UserRepository
+AuthController ..> CustomUserDetailsService
+AuthController ..> UserMapper
+CommonInfo ..> UniversityService
+CommonInfo ..> SkillService
+CommonInfo ..> ProjectTypeService
 
+' ---------- сервисы ----------
 UserService --> UserRepository
+UserService --> UserProjectRepository
+UserService --> ProjectRepository
 UserService --> UserMapper
+UserService --> ProjectMapper
 UserService --> CommonHelper
 UserService --> DeleteUserInProject
-UserService --> ProjectMapper
+
 ProjectService --> ProjectRepository
 ProjectService --> ProjectMapper
+ProjectService --> UserMapper
 ProjectService --> CommonHelper
 ProjectService --> DeleteUserInProject
+
 ProjectTaskService --> ProjectTaskRepository
+ProjectTaskService --> UserProjectRepository
 ProjectTaskService --> ProjectTaskMapper
+ProjectTaskService --> UserMapper
+ProjectTaskService --> ProjectMapper
 ProjectTaskService --> CommonHelper
+
 CommonHelper --> UserRepository
 CommonHelper --> ProjectRepository
 CommonHelper --> UserProjectRepository
 DeleteUserInProject --> ProjectTaskRepository
 DeleteUserInProject --> UserProjectRepository
 
+' ---------- безопасность ----------
+SecurityConfig --> JwtAuthenticationFilter
+JwtAuthenticationFilter --> JwtTokenProvider
+JwtAuthenticationFilter --> CustomUserDetailsService
+TokenService --> UserRepository
+TokenService --> JwtTokenProvider
+CustomUserDetailsService --> UserRepository
+CustomUserDetailsService ..> CustomUserDetails
+
+' ---------- репозитории → сущности ----------
 UserRepository ..> UserEntity
 ProjectRepository ..> ProjectEntity
 UserProjectRepository ..> UserProjectEntity
 ProjectTaskRepository ..> ProjectTaskEntity
 
-UserEntity "1" o-- "*" UserProjectEntity
-ProjectEntity "1" o-- "*" UserProjectEntity
-UserEntity "1" o-- "*" ProjectTaskEntity
-ProjectEntity "1" o-- "*" ProjectTaskEntity
-UserEntity "*" -- "*" ProjectEntity : stars
+' ---------- связи сущностей ----------
+UserEntity "1" *-- "0..*" UserProjectEntity : членство
+ProjectEntity "1" *-- "0..*" UserProjectEntity : состав
+UserProjectEntity "1" *-- "0..*" ProjectTaskEntity : задачи
+UserEntity "*" -- "*" ProjectEntity : звёзды (students_stars)
 
-UniversityService ..> University
-SkillService ..> Skill
+' ---------- использование доменных типов ----------
 UserEntity ..> University
 UserEntity ..> Skill
+UserEntity ..> Role
+UserEntity ..> CheckUserSkills
+UserEntity ..> CanUserBorrowProject
+UserEntity ..> CheckEmailUseCase
 ProjectEntity ..> University
+ProjectEntity ..> ProjectType
+ProjectEntity ..> CheckUniversityStack
 UserProjectEntity ..> ProjectRole
 ProjectTaskEntity ..> TaskStatus
 ProjectTaskEntity ..> TaskType
+UniversityService ..> University
+SkillService ..> Skill
+ProjectTypeService ..> ProjectType
 
 @enduml

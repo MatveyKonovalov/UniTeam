@@ -1,5 +1,6 @@
 package ru.uniteam.webplatform.controllers.closed;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import ru.uniteam.models.University;
 import ru.uniteam.models.exceptions.PermissionException;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class ProjectController extends UserGetterFromRequest{
     private final ProjectService projectService;
 
+    @Autowired
     public ProjectController(UserService userService, ProjectService projectService) {
         super(userService);
         this.projectService = projectService;

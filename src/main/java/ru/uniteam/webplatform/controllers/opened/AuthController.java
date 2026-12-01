@@ -58,8 +58,7 @@ public class AuthController {
         }
 
         String password = passwordEncoder.encode(user.getPassword());
-        UserEntity userEntity = userMapper.toUserEntityFromPostUser(user);
-        userEntity.setPassword(password);
+        UserEntity userEntity = userMapper.toUserEntityFromPostUser(user, password);
         userRepository.save(userEntity);
 
         return new ResponseEntity<>(userMapper.toGetUserFromUserEntity(userEntity), HttpStatus.CREATED);

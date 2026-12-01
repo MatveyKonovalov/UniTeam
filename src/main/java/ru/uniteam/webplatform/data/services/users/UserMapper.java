@@ -15,7 +15,7 @@ import java.util.List;
 
 @Component
 public class UserMapper {
-    public UserEntity toUserEntityFromPostUser(UserData postUser) {
+    public UserEntity toUserEntityFromPostUser(UserData postUser, String password) {
         Set<Skill> skills = new HashSet<>(postUser.getSkills());
         return new UserEntity(
                 postUser.getFirstName(),
@@ -23,7 +23,8 @@ public class UserMapper {
                 postUser.getEmail(),
                 postUser.getUniversity(),
                 skills,
-                postUser.getCourse()
+                postUser.getCourse(),
+                password
         );
     }
 

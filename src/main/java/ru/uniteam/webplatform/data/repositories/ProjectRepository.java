@@ -13,19 +13,22 @@ import java.util.List;
 public interface ProjectRepository extends JpaRepository<ProjectEntity, Long> {
     @Query("SELECT p FROM ProjectEntity p " +
             "WHERE p.university = :university AND p.minCourse <= :minCourse " +
-            "ORDER BY p.stars DESC")
+            "ORDER BY SIZE(p.usersStars) DESC")
     List<ProjectEntity> findProjectsByUniversityAndMinCourse(University university, int minCourse);
 
-    @Query("SELECT p FROM ProjectEntity p ORDER BY p.stars DESC")
+    @Query("SELECT p FROM ProjectEntity p " +
+            "WHERE p.university = :university " +
+            "ORDER BY SIZE(p.usersStars) DESC")
     List<ProjectEntity> findProjectEntitiesByUniversity(University university);
 
     @Query("SELECT p FROM ProjectEntity p " +
             "WHERE p.minCourse <= :minCourse " +
-            "ORDER BY p.stars DESC")
+            "ORDER BY SIZE(p.usersStars) DESC")
     List<ProjectEntity> findProjectEntitiesByMinCourse(int minCourse);
 
     @Override
-    @Query("SELECT p FROM ProjectEntity p ORDER BY p.stars DESC")
+    @Query("SELECT p FROM ProjectEntity p " +
+            "ORDER BY SIZE(p.usersStars) DESC")
     @NonNull
     List<ProjectEntity> findAll();
 }

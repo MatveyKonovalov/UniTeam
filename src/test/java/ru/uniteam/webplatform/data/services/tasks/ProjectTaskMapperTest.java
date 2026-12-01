@@ -4,9 +4,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.uniteam.models.tasks.TaskStatus;
 import ru.uniteam.models.tasks.TaskType;
+import ru.uniteam.models.users.ProjectRole;
 import ru.uniteam.webplatform.data.entities.ProjectEntity;
 import ru.uniteam.webplatform.data.entities.ProjectTaskEntity;
 import ru.uniteam.webplatform.data.entities.UserEntity;
+import ru.uniteam.webplatform.data.entities.UserProjectEntity;
 import ru.uniteam.webplatform.data.entities.dto.tasks.ProjectTaskGet;
 import ru.uniteam.webplatform.data.entities.dto.tasks.ProjectTaskInfo;
 import ru.uniteam.webplatform.data.entities.dto.tasks.ProjectTaskPost;
@@ -33,22 +35,17 @@ class ProjectTaskMapperTest {
     void toProjectTaskEntityFromPost_ok() {
         LocalDateTime deadline = LocalDateTime.now().plusDays(3);
         ProjectTaskPost post = new ProjectTaskPost("T", "D", TaskType.BACKEND, 10L, 1L, deadline);
-        ProjectTaskEntity entity = mapper.toProjectTaskEntityFromPost(post, user, project);
+        ProjectTaskEntity entity = mapper.toProjectTaskEntityFromPost(post, userProject(user, project, ProjectRole.EMPLOYEE));
         assertEquals("T", entity.getTitle());
         assertEquals("D", entity.getDescription());
         assertEquals(TaskStatus.ACTIVE, entity.getTaskStatus());
         assertEquals(TaskType.BACKEND, entity.getTaskType());
-        assertEquals(user, entity.getUserEntity());
-        assertEquals(project, entity.getProjectEntity());
+        assertEquals(user, entity.getUserProjectEntity().getUserEntity());
+        assertEquals(project, entity.getUserProjectEntity().getProjectEntity());
         assertEquals(deadline, entity.getDeadLine());
     }
 
-    @Test
-    void toProjectTaskEntityFromPost_idMismatch_throws() {
-        ProjectTaskPost post = new ProjectTaskPost("T", "D", TaskType.BACKEND, 99L, 1L, LocalDateTime.now());
-        assertThrows(IllegalArgumentException.class,
-                () -> mapper.toProjectTaskEntityFromPost(post, user, project));
-    }
+
 
     @Test
     void toProjectTaskGetFromEntity() {

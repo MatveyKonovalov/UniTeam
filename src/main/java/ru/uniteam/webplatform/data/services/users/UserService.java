@@ -61,7 +61,7 @@ public class UserService {
     }
 
     public UserEntity getUserByEmail(String email) {
-        return repository.findUserEntitiesByEmail(email)
+        return repository.findUserEntityByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("The User with email=" + email + " not found"));
     }
 

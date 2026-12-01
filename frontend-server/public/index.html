@@ -137,7 +137,7 @@ function myTasksPanel(){
 async function loadMyTasks(){try{const d=await api('/users/tasks',{method:'POST'});state.myTasks=d?.tasks||[]}catch(e){toast(e.message)}if(state.access&&state.view==='projects')render()}
 
 /* Карточка проекта: задачи для участников, вкладки «Текущие» и «История» */
-async function loadProjectTasks(id){if(!perms().role)return[];try{const d=await api('/users/tasks/project/'+id,{method:'POST'});return d?.tasks||[]}catch(e){toast(e.message);return[]}}
+async function loadProjectTasks(id){if(!perms().role)return[];try{const d=await api('/users/tasks/project/'+id,{method:'POST'});/* бэкенд отдаёт плоские ProjectTaskGet {id,title,status,userId,...}; приводим к виду {taskInfo, employeeInfo}, который ждёт вёрстка */return (d?.tasks||[]).map(t=>{const m=state.members.find(x=>x.userId===t.userId)||{};return{taskInfo:{id:t.id,title:t.title,description:t.description,status:t.status,taskType:t.taskType,deadLine:t.deadLine},employeeInfo:{userId:t.userId,email:m.userEmail,projectRole:m.userRole}}})}catch(e){toast(e.message);return[]}}
 function setProjectTab(tab){state.projectTab=tab;render()}
 function projectTasksPanel(){
   const all=state.projectTasks,current=all.filter(x=>x.taskInfo.status!=='COMPLETED').sort(byDeadline),history=[...all].sort((a,b)=>b.taskInfo.id-a.taskInfo.id);

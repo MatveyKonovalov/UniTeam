@@ -8,4 +8,4 @@ plugins {
 }
 rootProject.name = "webplatform"
 
-include("domain")
+include("domain", "src")

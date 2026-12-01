@@ -22,7 +22,7 @@ public final class TestDataFactory {
 
     public static UserEntity user(long id, String email) {
         UserEntity u = new UserEntity("Ivan", "Ivanov", email, University.MSU,
-                new HashSet<>(Set.of(Skill.JAVA)), 3);
+                new HashSet<>(Set.of(Skill.JAVA)), 3, "a");
         setField(u, "id", id);
         return u;
     }
@@ -32,7 +32,7 @@ public final class TestDataFactory {
     }
 
     public static ProjectEntity project(long id, University uni) {
-        ProjectEntity p = new ProjectEntity("Test Project", "Description", 0, uni, ProjectType.DEVELOPMENT, 1);
+        ProjectEntity p = new ProjectEntity("Test Project", "Description", uni, ProjectType.DEVELOPMENT, 1);
         setField(p, "projectId", id);
         return p;
     }
@@ -48,7 +48,7 @@ public final class TestDataFactory {
     public static ProjectTaskEntity task(long id, UserEntity user, ProjectEntity project) {
         ProjectTaskEntity t = new ProjectTaskEntity(
                 "Task title", "Task desc", TaskStatus.ACTIVE, TaskType.BACKEND,
-                project, user, LocalDateTime.now().plusDays(7));
+                userProject(user, project, ProjectRole.EMPLOYEE), LocalDateTime.now().plusDays(7));
         setField(t, "id", id);
         return t;
     }
