@@ -148,7 +148,7 @@ public class ProjectTaskRepositoryIT {
     }
 
     private ProjectEntity saveProject(String name) {
-        ProjectEntity project = new ProjectEntity(name, "Описание", 0,
+        ProjectEntity project = new ProjectEntity(name, "Описание",
                 University.MSU, ProjectType.DEVELOPMENT, 1);
         return projectRepository.save(project);
     }

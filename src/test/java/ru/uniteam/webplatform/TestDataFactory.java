@@ -32,7 +32,7 @@ public final class TestDataFactory {
     }
 
     public static ProjectEntity project(long id, University uni) {
-        ProjectEntity p = new ProjectEntity("Test Project", "Description", 0, uni, ProjectType.DEVELOPMENT, 1);
+        ProjectEntity p = new ProjectEntity("Test Project", "Description", uni, ProjectType.DEVELOPMENT, 1);
         setField(p, "projectId", id);
         return p;
     }

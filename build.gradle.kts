@@ -58,6 +58,21 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 }
 
+tasks.named<Test>("test") {
+	useJUnitPlatform()
+	exclude("**/*IT.class")
+}
+
+val integrationTest by tasks.registering(Test::class) {
+	description = "Запускает интеграционные тесты (*IT) с Testcontainers"
+	group = "verification"
+	useJUnitPlatform()
+	include("**/*IT.class")
+	testClassesDirs = sourceSets["test"].output.classesDirs
+	classpath = sourceSets["test"].runtimeClasspath
+	shouldRunAfter(tasks.named("test"))
+}
+
 jacoco {
 	toolVersion = "0.8.12"
 }

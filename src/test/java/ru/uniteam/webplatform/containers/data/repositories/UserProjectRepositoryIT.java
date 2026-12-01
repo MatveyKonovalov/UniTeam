@@ -54,7 +54,7 @@ public class UserProjectRepositoryIT {
                 University.HSE, Set.of(Skill.ANDROID), 1, "a");
         userRepository.save(user);
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         projectRepository.save(project);
 
@@ -80,7 +80,7 @@ public class UserProjectRepositoryIT {
         userRepository.saveAll(List.of(user1, user2));
 
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         projectRepository.save(project);
 
@@ -105,7 +105,7 @@ public class UserProjectRepositoryIT {
         userRepository.save(user1);
 
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         projectRepository.save(project);
 
@@ -134,7 +134,7 @@ public class UserProjectRepositoryIT {
         userRepository.saveAll(List.of(user1, user2, user3, user4, user5));
 
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         projectRepository.save(project);
 
@@ -161,7 +161,7 @@ public class UserProjectRepositoryIT {
                 University.HSE, Set.of(Skill.ANDROID), 1, "a");
         userRepository.save(user);
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         projectRepository.save(project);
 
@@ -186,7 +186,7 @@ public class UserProjectRepositoryIT {
         userRepository.save(user2);
 
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         projectRepository.save(project);
 

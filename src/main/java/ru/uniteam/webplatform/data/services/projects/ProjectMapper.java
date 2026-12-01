@@ -19,7 +19,6 @@ public class ProjectMapper {
         return new ProjectEntity(
                 project.getTitle(),
                 project.getDescription(),
-                0,
                 university,
                 project.getProjectType(),
                 project.getMinCourse()

@@ -146,6 +146,10 @@ public class UserEntity {
         if (!canBorrowNewProject()) {
             throw new UserHasTooManyProjectsException(id);
         }
+
+        if (projectEntity.getMinCourse() > course){
+            throw new IllegalArgumentException("Your course is below the minimum for this project.");
+        }
         currentAmountProject += 1;
         userProjectEntities.add(new UserProjectEntity(this, projectEntity, role));
     }

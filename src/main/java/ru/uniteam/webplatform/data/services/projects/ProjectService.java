@@ -30,7 +30,6 @@ import java.util.Optional;
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectMapper mapper;
-    private final UserProjectRepository userProjectRepository;
     private final UserMapper userMapper;
     private final CommonHelper commonHelper;
     private final DeleteUserInProject deleteUserInProject;

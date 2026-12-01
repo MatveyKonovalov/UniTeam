@@ -7,12 +7,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import ru.uniteam.models.Skill;
 import ru.uniteam.models.University;
 import ru.uniteam.models.projects.ProjectType;
 import ru.uniteam.webplatform.data.entities.ProjectEntity;
+import ru.uniteam.webplatform.data.entities.UserEntity;
 import ru.uniteam.webplatform.data.repositories.ProjectRepository;
+import ru.uniteam.webplatform.data.repositories.UserRepository;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -28,11 +32,14 @@ public class ProjectRepositoryIT {
     @Autowired
     private ProjectRepository repository;
 
+    @Autowired
+    private UserRepository userRepository;
+
 
     @Test
     void addProjectExpectSuccess() {
         ProjectEntity project = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
 
         repository.save(project);
 
@@ -44,13 +51,17 @@ public class ProjectRepositoryIT {
     @Test
     void checkProjectOrderExpectSuccess() {
         ProjectEntity project1 = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
         ProjectEntity project2 = new ProjectEntity("test", "test",
-                2, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
+        UserEntity person = new UserEntity("a", "b", "test@gmail.com", University.HSE, Set.of(Skill.AGILE), 1, "a");
+
+        userRepository.save(person);
 
         repository.save(project1);
         repository.save(project2);
 
+        person.addProjectStar(project2);
         List<ProjectEntity> projects = repository.findAll();
         assertEquals(2, projects.size());
         assertEquals(project2, projects.getFirst());
@@ -60,9 +71,9 @@ public class ProjectRepositoryIT {
     @Test
     void checkProjectFindByMinCourse() {
         ProjectEntity project1 = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
         ProjectEntity project2 = new ProjectEntity("test", "test",
-                2, University.HSE, ProjectType.ANALYTICS, 1);
+                 University.HSE, ProjectType.ANALYTICS, 1);
 
         repository.save(project1);
         repository.save(project2);
@@ -75,9 +86,9 @@ public class ProjectRepositoryIT {
     @Test
     void checkProjectFindByUniversity() {
         ProjectEntity project1 = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
         ProjectEntity project2 = new ProjectEntity("test", "test",
-                2, University.MEPHI, ProjectType.ANALYTICS, 1);
+                 University.MEPHI, ProjectType.ANALYTICS, 1);
 
         repository.save(project1);
         repository.save(project2);
@@ -90,9 +101,9 @@ public class ProjectRepositoryIT {
     @Test
     void checkProjectFindByMinCourseAndUniversityExpectSecond() {
         ProjectEntity project1 = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
         ProjectEntity project2 = new ProjectEntity("test", "test",
-                2, University.HSE, ProjectType.ANALYTICS, 1);
+                 University.HSE, ProjectType.ANALYTICS, 1);
 
         repository.save(project1);
         repository.save(project2);
@@ -105,9 +116,9 @@ public class ProjectRepositoryIT {
     @Test
     void checkProjectFindByMinCourseAndUniversityExpectZeroIncorrectCourse() {
         ProjectEntity project1 = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
         ProjectEntity project2 = new ProjectEntity("test", "test",
-                2, University.MAI, ProjectType.ANALYTICS, 1);
+                 University.MAI, ProjectType.ANALYTICS, 1);
 
         repository.save(project1);
         repository.save(project2);
@@ -119,9 +130,9 @@ public class ProjectRepositoryIT {
     @Test
     void checkProjectFindByMinCourseAndUniversityExpectZeroIncorrectUn() {
         ProjectEntity project1 = new ProjectEntity("test", "test",
-                0, University.HSE, ProjectType.ANALYTICS, 2);
+                 University.HSE, ProjectType.ANALYTICS, 2);
         ProjectEntity project2 = new ProjectEntity("test", "test",
-                2, University.HSE, ProjectType.ANALYTICS, 1);
+                 University.HSE, ProjectType.ANALYTICS, 1);
 
         repository.save(project1);
         repository.save(project2);

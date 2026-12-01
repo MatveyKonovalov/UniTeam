@@ -30,10 +30,6 @@ public class ProjectEntity {
     @Setter
     private String description;
 
-    @Column(name = "stars")
-    @Setter
-    private int stars;
-
     @Column(name = "university", nullable = false, length = 100)
     @Enumerated(EnumType.STRING)
     private University university;
@@ -93,11 +89,10 @@ public class ProjectEntity {
         }
     }
 
-    public ProjectEntity(String name, String description, int stars,
+    public ProjectEntity(String name, String description,
                          University university, ProjectType projectType, int minCourse) {
         this.name = name;
         this.description = description;
-        this.stars = stars;
         this.university = university;
         this.projectType = projectType;
         this.minCourse = minCourse;
@@ -125,7 +120,7 @@ public class ProjectEntity {
                 "projectId=" + projectId +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
-                ", stars=" + stars +
+                ", stars=" + getStars() +
                 ", university=" + university +
                 ", projectType=" + projectType +
                 ", minCourse=" + minCourse +

@@ -194,7 +194,7 @@ npm start
 BACKEND_URL=http://localhost:8081 PORT=3000 npm start
 ```
 
-Подробнее — в [FRONTEND_RUN.md](FRONTEND_RUN.md).
+Параметры frontend-сервера задаются переменными окружения: `PORT` (по умолчанию `3000`) и `BACKEND_URL` (по умолчанию `http://localhost:8080`).
 
 ---
 
@@ -223,6 +223,7 @@ BACKEND_URL=http://localhost:8081 PORT=3000 npm start
 ### Для пользователей
 - **Количество навыков** - максимум пользователь может владеть 10 навыками
 - **Количество проектов** - максимум пользователь может состоять в 5 проектах
+- **Курс** - от 1 до 6
 - **Ограничение на курс** - не может присоединиться к проекту,
   если его курс меньше минимального указанного в этом проекте
 
@@ -242,24 +243,24 @@ BACKEND_URL=http://localhost:8081 PORT=3000 npm start
 
 ## 🏗 Архитектура
 
-Backend разделён на два модуля:
+Backend разделён на два Gradle-модуля:
 
 | Модуль | Содержимое |
 |--------|------------|
-| **domain** | Чистая доменная логика (enum'ы, валидация, исключения) без Spring |
+| **domain** | Чистая доменная логика (enum'ы, use-case проверки, исключения) без Spring |
 | **webplatform** | Spring Boot: контроллеры → сервисы → репозитории → JPA / PostgreSQL |
 
 Слои (сверху вниз):
 
-1. **Controllers** — `AuthController`, `CommonInfo` (открытые); `ProjectController`, `UserController`, `TaskController` (JWT)
-2. **Services** — `UserService`, `ProjectService`, `ProjectTaskService`, `CommonHelper`, мапперы, справочники
+1. **Controllers** — `AuthController`, `CommonInfo` (открытые); `ProjectController`, `UserController`, `TaskController` (с JWT)
+2. **Services** — `UserService`, `ProjectService`, `ProjectTaskService`, `CommonHelper`, `DeleteUserInProject`, мапперы (`UserMapper`, `ProjectMapper`, `ProjectTaskMapper`), справочники (`SkillService`, `UniversityService`, `ProjectTypeService`)
 3. **Repositories** — Spring Data JPA (`UserRepository`, `ProjectRepository`, `UserProjectRepository`, `ProjectTaskRepository`)
 4. **Entities** — `UserEntity`, `ProjectEntity`, `UserProjectEntity`, `ProjectTaskEntity`
-5. **Domain** — `University`, `Skill`, `ProjectRole`, `TaskStatus`, use-case'ы проверки
+5. **Domain** — `University`, `Skill`, `ProjectRole`, `TaskStatus`, `TaskType`, use-case'ы проверки
 
-Безопасность: JWT (access + refresh), BCrypt, RBAC по ролям в проекте и в системе.
+Безопасность: JWT (access + refresh), BCrypt, права по роли в проекте и в системе.
 
-Подробные UML-диаграммы (компоненты, классы, сущности, sequence) и описание связей — в **[ARCHITECTURE.md](ARCHITECTURE.md)**.
+📐 Подробное описание — в **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: диаграммы слоёв, модели данных, жизненного цикла задачи, бизнес-правила и структура тестов. Диаграмма классов — **[docs/class-diagram.puml](docs/class-diagram.puml)**.
 
 ---
 
@@ -294,9 +295,9 @@ Backend разделён на два модуля:
 
 Отчёт покрытия: `build/reports/jacoco/test/html/index.html`
 
-Для тестов используется **H2** (in-memory), PostgreSQL не требуется. Конфигурация — `src/test/resources/application.properties`.
+Unit-тесты не требуют базы данных. Интеграционные тесты (`*IT`) поднимают **PostgreSQL в Testcontainers**, поэтому для их запуска нужен Docker. Конфигурация тестов — `src/test/resources/application.properties`.
 
-Структура тестовых классов и UML по архитектуре — в [ARCHITECTURE.md](ARCHITECTURE.md#тесты).
+Структура тестовых классов — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#8-тесты).
 
 
 ---
